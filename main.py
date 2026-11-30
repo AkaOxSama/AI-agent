@@ -7,6 +7,7 @@ from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.completion_usage import CompletionUsage
 
 
+
 # Load API Key
 load_dotenv()
 api_key: str | None = os.environ.get("OPENROUTER_API_KEY")
@@ -29,15 +30,13 @@ def main() -> None:
         api_key=api_key,
     )
 
+    messages = [
+        {"role": "user", "content": args.user_prompt},
+    ]
 
     response: ChatCompletion = client.chat.completions.create(
         model="openrouter/free",
-        messages=[
-            {
-                "role": "user",
-                "content": user_prompt,
-            }
-        ],
+        messages=messages,  # type: ignore
     )
 
     # AI response to the prompt
