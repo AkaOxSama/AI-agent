@@ -20,9 +20,11 @@ if api_key is None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
+    parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
 
     user_prompt = args.user_prompt
+    is_verbose = args.verbose
 
     # Create an OpenAI Client
     client = OpenAI(
@@ -51,6 +53,22 @@ def main() -> None:
     prompt_tokens: int = usage.prompt_tokens
     response_tokens: int = usage.completion_tokens
 
+
+    if is_verbose:
+        verbose_print(user_prompt, prompt_return, prompt_tokens, response_tokens)
+    else:
+        base_print(prompt_return)
+
+
+
+
+# Helper function to print base response
+def base_print(prompt_return: str) -> None:
+    print(f"Response:")
+    print(f"{prompt_return}")
+
+# Helper function to print more metadata with the response
+def verbose_print(user_prompt: str, prompt_return: str, prompt_tokens: int, response_tokens: int) -> None:
     print(f"User prompt: {user_prompt}\n")
     print(f"Prompt tokens: {prompt_tokens}")
     print(f"Response tokens: {response_tokens}\n")
