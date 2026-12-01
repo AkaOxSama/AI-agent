@@ -7,7 +7,6 @@ from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.completion_usage import CompletionUsage
 
 
-
 # Load API Key
 load_dotenv()
 api_key: str | None = os.environ.get("OPENROUTER_API_KEY")
