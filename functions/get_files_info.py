@@ -7,10 +7,12 @@ def get_files_info(working_directory: str, directory: str = ".") -> str | dict[s
         working_dir_abs: str = os.path.abspath(working_directory)
         target_dir: str = os.path.normpath(os.path.join(working_dir_abs, directory))
 
+        # Check if the directory is valid
         is_valid_target_dir: bool = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
-
         if not is_valid_target_dir:
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+
+        # Check if the target directory is a directory
         if not os.path.isdir(target_dir):
             return f'Error: "{directory}" is not a directory'
 
