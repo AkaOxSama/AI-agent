@@ -3,7 +3,6 @@ import os
 FileData = tuple[int, bool]
 
 def get_files_info(working_directory: str, directory: str = ".") -> str | dict[str, dict[str, FileData]]:
-
     try:
         working_dir_abs: str = os.path.abspath(working_directory)
         target_dir: str = os.path.normpath(os.path.join(working_dir_abs, directory))

@@ -5,7 +5,7 @@ from config import MAX_CHARS
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
         working_dir_abs: str = os.path.abspath(working_directory)
-        target_path = os.path.normpath(os.path.join(working_dir_abs, file_path))
+        target_path: str = os.path.normpath(os.path.join(working_dir_abs, file_path))
 
         # Check if the target file is from a valid path
         is_valid_target_dir: bool = os.path.commonpath([working_dir_abs, target_path]) == working_dir_abs
