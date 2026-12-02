@@ -1,6 +1,25 @@
 import os
 
+from openai.types.chat import ChatCompletionToolUnionParam
 from config import MAX_CHARS
+
+schema_get_file_content: ChatCompletionToolUnionParam = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": F"Returns the content of a specified file path relative to the working directory, the content is truncated if the lenght of the content exceeds a maximum specified {MAX_CHARS}.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path to the file whose content should be retrieved, relative to the working directory.",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
 
 def get_file_content(working_directory: str, file_path: str) -> str:
     try:
