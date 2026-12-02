@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.completion_usage import CompletionUsage
+from prompts import system_prompt
 
 
 # Load API Key
@@ -32,6 +33,7 @@ def main() -> None:
     )
 
     messages = [
+        {"role": "system", "content": system_prompt},
         {"role": "user", "content": args.user_prompt},
     ]
 
