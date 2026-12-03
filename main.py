@@ -5,7 +5,7 @@ import json
 from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
-from call_function import available_functions
+from call_function import available_functions, call_function
 
 
 
@@ -48,49 +48,73 @@ def main() -> None:
     generate_content(client, messages, is_verbose, user_prompt)
 
 
+
+# Helper function to execute the function and print the result
+def execute_command(client: OpenAI, messages: list, is_verbose: bool) -> None:
+    response = client.chat.completions.create(
+        model="openrouter/free",
+        messages=messages,
+        tools=available_functions
+    )
+
+    message = response.choices[0].message
+    if message.tool_calls is None:
+        print(message.content)
+        return
+
+    for tool_call in message.tool_calls:
+        print()
+        result_message = call_function(tool_call=tool_call, verbose=is_verbose)
+
+        if result_message["content"] is None or result_message["content"] == "":
+            raise ValueError("Content not generated, invalid result of call_function()")
+
+        if is_verbose:
+            print(f"-> {result_message["content"]}")
+        print()
+
+
 # Helper function to handle generated responses
 def generate_content(client: OpenAI, messages: list, is_verbose: bool, user_prompt: str) -> None:
+    print()
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
         tools=available_functions,
     )
+    usage = response.usage
+
+    if usage is None:
+        raise RuntimeError("API request failed")
+    
+    prompt_tokens = usage.prompt_tokens
+    response_tokens = usage.completion_tokens
+
+    if is_verbose:
+        print(f"Prompt tokens: {prompt_tokens}")
+        print(f"Response tokens: {response_tokens}\n")
 
     message = response.choices[0].message
 
-    if message.tool_calls:
-        for tool_call in message.tool_calls:
-            if tool_call.type != "function":
-                continue
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
-    else:
-        if message.content is None:
-            raise RuntimeError("API Request failed")
+    if not message.tool_calls:
+        print("Response:")
+        print(message.content)
+        return
 
-        usage = response.usage
-        if usage is None:
-            raise RuntimeError("API Request failed")
-        prompt_tokens = usage.prompt_tokens
-        response_tokens = usage.completion_tokens
-
+    for tool_call in message.tool_calls:
+        if tool_call.type != "function":
+            continue
+        result_message = call_function(tool_call, is_verbose)
+        
+        if not result_message.get("content"):
+            raise RuntimeError("Content not generated, invalid result of call_function")
+        
         if is_verbose:
-            verbose_print(user_prompt, message.content, prompt_tokens, response_tokens)
-        else:
-            base_print(message.content)
+            print(f"-> {result_message['content']}")
 
-# Helper function to print base response
-def base_print(prompt_return: str) -> None:
-    print(f"Response:")
-    print(f"{prompt_return}")
+        
 
-# Helper function to print more metadata with the response
-def verbose_print(user_prompt: str, prompt_return: str, prompt_tokens: int, response_tokens: int) -> None:
-    print(f"User prompt: {user_prompt}\n")
-    print(f"Prompt tokens: {prompt_tokens}")
-    print(f"Response tokens: {response_tokens}\n")
-    print(f"Response:")
-    print(f"{prompt_return}")
+
 
 
 if __name__ == "__main__":
