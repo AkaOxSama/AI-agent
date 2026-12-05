@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from prompts import system_prompt
 from call_function import available_functions, call_function
+from config import MAX_ITER
 
 
 
@@ -45,7 +46,7 @@ def main() -> None:
     )
 
     # Call the response handler in a loop so the agent can iterate different options
-    for _ in range(20):
+    for _ in range(MAX_ITER):
         is_finished: bool | None = generate_content(client, messages, is_verbose)
         if is_finished:
             return
