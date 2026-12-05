@@ -1,7 +1,31 @@
 import os
 import subprocess
 from subprocess import CompletedProcess
+from openai.types.chat import ChatCompletionToolUnionParam
 
+
+schema_run_python_file: ChatCompletionToolUnionParam = {
+    "type": "function",
+    "function": {
+        "name": "run_python_file",
+        "description": "Executes a specified python file with a given file path relative to the working directory and a set of optional arguments adn returns its outputs",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The file path relative to the working directory to get the python file",
+                },
+                "args": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Additional commands to specify the arguments that the python file might require"
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
 
 def run_python_file(working_directory: str, file_path: str, args: list[str] | None = None) -> str:
     try:
